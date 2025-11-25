@@ -1,0 +1,37 @@
+# producer-deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-ml-producer
+  labels:
+    app: spark-ml-producer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-ml-producer
+  template:
+    metadata:
+      labels:
+        app: spark-ml-producer
+    spec:
+      containers:
+        - name: spark-ml-producer
+          image: image-registry.openshift-image-registry.svc:5000/ds551-2025fall-cb9303/spark-ml-producer:latest
+          imagePullPolicy: Always
+          env:
+            - name: KAFKA_BROKER
+              value: kafka:9092
+            - name: KAFKA_TOPIC
+              value: customer
+            - name: CSV_FILE
+              value: customers-1000.csv
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "512Mi"
+            limits:
+              cpu: "500m"
+              memory: "1Gi"
+      restartPolicy: Always

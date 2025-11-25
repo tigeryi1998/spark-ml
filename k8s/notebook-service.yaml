@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: spark-ml-notebook
+  labels:
+    app: spark-ml-notebook
+spec:
+  selector:
+    app: spark-ml-notebook
+  ports:
+    - name: jupyter
+      port: 8888
+      targetPort: 8888
+    - name: spark-ui
+      port: 4040
+      targetPort: 4040
+  type: ClusterIP
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: jupyter
+  labels:
+    app: spark-ml-notebook
+spec:
+  to:
+    kind: Service
+    name: spark-ml-notebook
+  port:
+    targetPort: jupyter
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: spark-ui
+  labels:
+    app: spark-ml-notebook
+  annotations:
+    haproxy.router.openshift.io/timeout: 5m
+spec:
+  to:
+    kind: Service
+    name: spark-ml-notebook
+  port:
+    targetPort: spark-ui
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
